@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Bus English School Movie Quiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap">
+<style>
+/* Layout: one centred column; two cinema tickets to choose from; a string of fairy lights as progress bar */
+:root{--bg:#012169;--card:#ffffff;--ink:#0d1730;--soft:#4d5874;--line:#d3d9e8;--berry:#c8102e;--pine:#012169;--gold:#ffffff;--ok-bg:#e0f3e9;--no-bg:#fbe5e8;--snow:#ffffff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--snow);font:17px/1.55 "Nunito Sans",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,9vw,3.4rem);font-weight:800}
+h1 span{display:block}
+.school{display:inline-block;background:var(--berry);color:#fff;font:800 1rem "Bricolage Grotesque",system-ui,sans-serif;padding:6px 14px;border-radius:8px;margin-bottom:14px}
+.lead{margin:12px 0 24px}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ticket{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;border:0;padding:0;margin-bottom:16px;background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;transition:transform .15s}
+.ticket:hover{transform:translateY(-3px)}
+.ticket .info{padding:20px;display:block;min-width:0}
+.ticket b{display:block;font:800 1.6rem/1.15 "Bricolage Grotesque",system-ui,sans-serif;margin-bottom:6px}
+.ticket small{display:block;font-size:.95rem;color:var(--soft)}
+.stub{display:flex;align-items:center;justify-content:center;width:88px;background:var(--berry);color:#fff;border-left:4px dashed var(--bg);font:800 1.25rem "Bricolage Grotesque",system-ui,sans-serif;text-align:center}
+.ticket .stub{border-left-color:var(--bg)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}
+.link{background:none;border:0;color:var(--snow);text-decoration:underline;padding:6px 0}
+.lights{display:flex;gap:4px;justify-content:space-between;border-top:2px solid #8c9fd0;margin-bottom:22px;padding:0 4px}
+.bulb{flex:0 1 18px;height:22px;border-radius:40% 40% 50% 50%;background:#3a5399;margin-top:3px}
+.bulb.now{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.bulb.ok{background:#4fd18b;box-shadow:0 0 8px #4fd18b}
+.bulb.no{background:#ff6b7f}
+.card{background:var(--card);color:var(--ink);border-radius:16px;padding:22px}
+.tag{display:inline-block;background:var(--berry);color:#fff;font-weight:700;font-size:.85rem;padding:2px 12px;border-radius:20px;margin-bottom:12px}
+.card h2{font-size:1.45rem;margin-bottom:18px}
+.opts{display:grid;gap:10px}
+.opt,.chip{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:12px 14px;text-align:left}
+.opt:not(:disabled):hover,.chip:not(:disabled):hover{border-color:var(--pine)}
+.opt:disabled,.chip:disabled{cursor:default}
+.opt.ok{border-color:var(--pine);background:var(--ok-bg);font-weight:700}
+.opt.no{border-color:var(--berry);background:var(--no-bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.answer{min-height:60px;border-bottom:2px dashed var(--soft);padding-bottom:10px;margin-bottom:14px}
+.feedback{margin-top:16px;padding:14px;border-radius:10px;background:var(--ok-bg)}
+.feedback.no{background:var(--no-bg)}
+.feedback p{margin:4px 0 0}
+.it{color:var(--soft);font-style:italic}
+.btn{display:block;width:100%;margin-top:16px;border:0;border-radius:10px;padding:14px;background:var(--berry);color:#fff;font-weight:700}
+.btn.alt{background:var(--pine)}
+.card .opt:focus-visible,.card .btn:focus-visible,.card .chip:focus-visible,.ticket:focus-visible{outline-color:var(--berry)}
+.btn:disabled{opacity:.45;cursor:default}
+.score{font:800 4rem/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--berry);margin:8px 0}
+.review{padding-left:20px}
+.review li{margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><noscript>Please turn on JavaScript to play the quiz.</noscript></main>
+<script>
+// Each question: s = section, q = question, a = options (first one is correct), e = explanation, it = Italian help
+// Word-order questions use "order" instead of "a"
+const QUIZZES = {
+"home-alone": { title:"Home Alone", level:"A2–B1", qs:[
+{s:"The story",q:"Where does Kevin's family go for Christmas?",a:["Paris","London","Rome"],e:"They fly to Paris, but Kevin stays at home in Chicago.",it:"La famiglia vola a Parigi."},
+{s:"The story",q:"How old is Kevin?",a:["8","6","12"],e:"Kevin is eight years old."},
+{s:"The story",q:"True or false? At first, Kevin is happy to be alone.",a:["True","False"],e:"He thinks his wish to make his family disappear has come true.",it:"All'inizio è felicissimo: pensa che il suo desiderio si sia avverato."},
+{s:"Words",q:"A person who gets into your house to steal things is a…",a:["burglar","neighbour","babysitter"],e:"Harry and Marv are burglars.",it:"burglar = ladro (di case)"},
+{s:"Words",q:"Old Man Marley lives next door. He is Kevin's…",a:["neighbour","uncle","teacher"],e:"A neighbour is a person who lives near you.",it:"neighbour = vicino di casa"},
+{s:"Words",q:"Kevin prepares a trap. What is a trap?",a:["Something that catches or stops a person","A kind of Christmas present","A big suitcase"],e:"Kevin's house is full of traps for the burglars.",it:"trap = trappola"},
+{s:"Phrasal verbs",q:"The alarm clock didn't ring, so the family didn't ___ on time.",a:["wake up","give up","grow up"],e:"wake up = stop sleeping.",it:"wake up = svegliarsi"},
+{s:"Phrasal verbs",q:"Kevin must ___ the house while his parents are away.",a:["look after","look for","look like"],e:"look after = take care of.",it:"look after = prendersi cura di; look for = cercare; look like = assomigliare a"},
+{s:"Phrasal verbs",q:"The burglars want to ___ the house.",a:["break into","break up","break down"],e:"break into = enter by force.",it:"break into = entrare con la forza, scassinare"},
+{s:"Phrasal verbs",q:"Kevin is clever and brave. He doesn't ___!",a:["give up","get up","pick up"],e:"give up = stop trying.",it:"give up = arrendersi"},
+{s:"Idioms",q:"The burglars think the job will be “a piece of cake”. This means…",a:["very easy","very sweet","very expensive"],e:"A piece of cake is something very easy to do.",it:"In italiano: un gioco da ragazzi."},
+{s:"Idioms",q:"Kevin's mum is “worried sick” on the plane. How does she feel?",a:["Extremely worried","She has a stomach bug","A little bored"],e:"worried sick = so worried that you feel ill.",it:"worried sick = preoccupatissima"},
+{s:"Idioms",q:"“Home sweet home” is what you say when…",a:["you are happy to be at home","you want to sell your house","you cook a cake at home"],e:"We say it when we are glad to be home.",it:"Casa dolce casa."},
+{s:"Build the sentence",q:"Put the words in the right order.",order:"Kevin has to protect his house",e:"have to / has to + verb = it is necessary.",it:"Kevin deve proteggere la sua casa."}
+]},
+"love-actually": { title:"Love Actually", level:"B2–C1", qs:[
+{s:"The story",q:"What is ageing rock star Billy Mack trying to achieve?",a:["A Christmas number one","A part in a school play","A seat in Parliament"],e:"He is promoting a shamelessly festive cover version in the hope of topping the charts."},
+{s:"The story",q:"How does Mark tell Juliet how he feels?",a:["With a series of handwritten cards","With a song on the radio","In a long email"],e:"He stands on her doorstep and silently shows her one card after another."},
+{s:"The story",q:"Which language does Jamie learn for Aurelia?",a:["Portuguese","Italian","Polish"],e:"He takes lessons so that he can propose to her in her own language."},
+{s:"The story",q:"Sam wants to impress Joanna. Which instrument does he take up?",a:["The drums","The guitar","The piano"],e:"take up = start a new hobby or activity."},
+{s:"Words",q:"Daniel has recently lost his wife. He is a…",a:["widower","bachelor","best man"],e:"A widower is a man whose wife has died. A woman is a widow."},
+{s:"Words",q:"Sarah has been secretly in love with Karl for years. She has been ___ him.",a:["pining for","picking on","putting off"],e:"pine for = long for someone. pick on = bully; put off = postpone or discourage."},
+{s:"Phrasal verbs",q:"Jamie finds it hard to ___ his ex's betrayal.",a:["get over","get by","get away with"],e:"get over = recover from. get by = manage; get away with = escape punishment."},
+{s:"Phrasal verbs",q:"For a long time, Mark hasn't ___ the courage to tell Juliet openly. (Hint: gather)",a:["plucked up","made up","brought up"],e:"pluck up the courage = find the courage to do something difficult."},
+{s:"Phrasal verbs",q:"Natalie and the Prime Minister ___ from the moment they meet.",a:["hit it off","fall out","show off"],e:"hit it off = like each other immediately. fall out = quarrel."},
+{s:"Phrasal verbs",q:"Karen tries not to ___ in front of her children.",a:["break down","break out","break in"],e:"break down = lose control and start crying."},
+{s:"Idioms",q:"If you “wear your heart on your sleeve”, you…",a:["show your feelings openly","hide your feelings","are very fashionable"],e:"Your emotions are there for everyone to see."},
+{s:"Idioms",q:"Imagine a friend tells you there are “plenty more fish in the sea”. What do they mean?",a:["There are many other potential partners","They should go fishing","Love is always dangerous"],e:"It is a classic way to comfort someone who has been rejected."},
+{s:"Idioms",q:"Harry's flirtation with Mia means he is…",a:["playing with fire","breaking the ice","on cloud nine"],e:"play with fire = take a risk that could cause serious trouble."},
+{s:"Idioms",q:"Colin flies to Wisconsin on a whim. “On a whim” means…",a:["on a sudden impulse","after careful planning","against his will"],e:"A whim is a sudden wish to do something."},
+{s:"Grammar twist",q:"Choose the correct sentence about Jamie.",a:["If he hadn't gone to France, he wouldn't have met Aurelia.","If he didn't go to France, he wouldn't have meet Aurelia.","If he wouldn't have gone to France, he didn't meet Aurelia."],e:"Third conditional: if + past perfect, would have + past participle."},
+{s:"Build the sentence",q:"Put the words in the right order (inversion).",order:"Never had Jamie felt so nervous before",e:"After a negative adverb at the start, the auxiliary comes before the subject."}
+]}};
+
+const app = document.getElementById("app");
+let key, i, results;
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const btn = (cls, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
+function shuffle(list){ const a = list.slice(); for (let j = a.length-1; j > 0; j--){ const k = Math.floor(Math.random()*(j+1)); [a[j],a[k]] = [a[k],a[j]]; } return a; }
+
+function home(){
+  app.replaceChildren();
+  const h = el("h1", null, "Christmas "); h.append(el("span", null, "Movie Quiz"));
+  app.append(el("div", "school", "Red Bus English School"), h, el("p", "lead", "Watch the film, then test your English. Choose your level!"));
+  Object.entries(QUIZZES).forEach(([k, z], n) => {
+    const t = btn("ticket" + (n ? " b" : ""), null, () => location.hash = k);
+    const info = el("span", "info");
+    info.append(el("b", null, z.title), el("small", null, z.qs.length + " questions: story, words, phrasal verbs, idioms"));
+    t.append(info, el("span", "stub", z.level));
+    app.append(t);
+  });
+}
+function start(k){ key = k; i = 0; results = []; question(); }
+function header(){
+  const z = QUIZZES[key], top = el("div", "top");
+  top.append(el("h3", null, z.title + " · " + z.level), btn("link", "Change film", () => location.hash = ""));
+  const lights = el("div", "lights"); lights.setAttribute("aria-hidden", "true");
+  z.qs.forEach((_, n) => lights.append(el("span", "bulb" + (n < results.length ? (results[n] ? " ok" : " no") : n === i ? " now" : ""))));
+  app.replaceChildren(el("div", "school", "Red Bus English School"), top, lights);
+}
+function question(){
+  header();
+  const z = QUIZZES[key], q = z.qs[i], card = el("section", "card");
+  card.append(el("span", "tag", q.s + " · " + (i+1) + "/" + z.qs.length), el("h2", null, q.q));
+  app.append(card);
+  const done = (right, solution) => {
+    results.push(right);
+    const bulbs = app.querySelectorAll(".bulb"); bulbs[i].className = "bulb " + (right ? "ok" : "no");
+    const f = el("div", "feedback" + (right ? "" : " no")); f.setAttribute("role", "status");
+    f.append(el("strong", null, right ? "Well done!" : "Not quite. Answer: " + solution), el("p", null, q.e));
+    if (q.it) f.append(el("p", "it", q.it));
+    card.append(f, btn("btn", i < z.qs.length-1 ? "Next question" : "See my score", () => { i++; i < z.qs.length ? question() : finish(); window.scrollTo(0,0); }));
+  };
+  if (q.order){
+    const words = q.order.split(" "), line = el("div", "answer chips"), bank = el("div", "chips");
+    const check = btn("btn alt", "Check", () => {
+      const got = [...line.children].map(c => c.textContent).join(" ");
+      card.querySelectorAll(".chip").forEach(c => c.disabled = true); check.remove();
+      done(got === q.order, q.order + ".");
+    });
+    check.disabled = true;
+    let mixed = shuffle(words); if (mixed.join(" ") === q.order) mixed.reverse();
+    mixed.forEach(w => { const c = btn("chip", w, () => { (c.parentNode === bank ? line : bank).append(c); check.disabled = bank.children.length > 0; }); bank.append(c); });
+    card.append(line, bank, check);
+  } else {
+    const box = el("div", "opts"), correct = q.a[0];
+    (q.a[0] === "True" || q.a[1] === "True" ? ["True","False"] : shuffle(q.a)).forEach(text => {
+      box.append(btn("opt", text, ev => {
+        [...box.children].forEach(b => { b.disabled = true; if (b.textContent === correct) b.classList.add("ok"); });
+        if (text !== correct) ev.currentTarget.classList.add("no");
+        done(text === correct, correct);
+      }));
+    });
+    card.append(box);
+  }
+}
+function finish(){
+  header();
+  const z = QUIZZES[key], n = results.filter(Boolean).length, p = n / z.qs.length;
+  const [title, msg] = p >= .85 ? ["Movie superstar!", "Amazing work. You deserve a big slice of Christmas cake."]
+    : p >= .6 ? ["Great job!", "You know your stuff. Check the answers below and try again."]
+    : ["Good start!", "Watch the film again in English with subtitles, then have another go."];
+  const card = el("section", "card");
+  card.append(el("h2", null, title), el("div", "score", n + "/" + z.qs.length), el("p", null, msg));
+  const wrong = z.qs.filter((_, j) => !results[j]);
+  if (wrong.length){
+    card.append(el("h3", null, "To review"));
+    const ul = el("ul", "review");
+    wrong.forEach(q => { const li = el("li"); li.append(el("strong", null, q.order ? q.order + "." : q.a[0]), el("div", null, q.e)); ul.append(li); });
+    card.append(ul);
+  }
+  card.append(btn("btn", "Play again", () => start(key)), btn("btn alt", "Try the other film", () => location.hash = Object.keys(QUIZZES).find(k => k !== key)));
+  app.append(card);
+}
+function route(){ const k = location.hash.slice(1); Object.hasOwn(QUIZZES, k) ? start(k) : home(); window.scrollTo(0,0); }
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
